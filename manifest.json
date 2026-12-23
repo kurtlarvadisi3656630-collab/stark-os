@@ -1,15 +1,10 @@
 {
   "name": "Stark OS",
   "short_name": "Stark OS",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#02080d",
+  "background_color": "#050a12",
   "theme_color": "#00e5ff",
-  "icons": [
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><circle cx='64' cy='64' r='54' fill='%2302080d' stroke='%2300e5ff' stroke-width='8'/><circle cx='64' cy='64' r='22' fill='%2300e5ff'/></svg>",
-      "sizes": "128x128",
-      "type": "image/svg+xml"
-    }
-  ]
+  "lang": "tr",
+  "icons": []
 }
