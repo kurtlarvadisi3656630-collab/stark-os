@@ -1,0 +1,10 @@
+{
+  "name": "Stark OS",
+  "short_name": "Stark OS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050a12",
+  "theme_color": "#00e5ff",
+  "lang": "tr",
+  "icons": []
+}
