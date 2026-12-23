@@ -8,133 +8,206 @@
   <meta name="theme-color" content="#00e5ff" />
   <style>
     :root {
-      --bg: #050a12;
-      --panel: rgba(8, 22, 36, 0.92);
+      --bg: #02080d;
       --accent: #00e5ff;
-      --accent-border: #00e5ff;
-      --accent-dim: rgba(0, 229, 255, 0.24);
+      --accent-dim: rgba(0, 229, 255, 0.25);
       --text: #e6fbff;
-      --muted: #84b6c6;
+      --muted: #7aa3b5;
+      --gold: #e5b842;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #0a2236, var(--bg) 72%);
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 42%, #072029 0%, #030c12 58%, var(--bg) 100%);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      padding: 14px 14px 92px;
-      transition: background 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 14px 96px;
+      overflow-x: hidden;
     }
-    .hud {
-      max-width: 980px;
+    .top-hud {
+      max-width: 920px;
+      width: 100%;
       margin: 0 auto;
-      border: 2px solid transparent;
-      border-image: var(--accent-border) 1;
-      border-radius: 16px;
-      background: var(--panel);
-      box-shadow: 0 0 28px var(--accent-dim);
-      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    header {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding: 6px 10px;
       border-bottom: 1px solid var(--accent-dim);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      gap: 10px;
+      gap: 8px;
     }
-    h1 {
-      margin: 0;
-      font-size: 1.2rem;
-      letter-spacing: 2px;
+    .brand {
+      letter-spacing: 3px;
+      font-weight: 700;
+      font-size: 0.98rem;
       color: var(--accent);
     }
-    #status {
-      font-size: 0.85rem;
-      padding: 5px 10px;
+    .lock-badge {
+      font-size: 0.72rem;
+      padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid var(--accent);
+      border: 1px solid var(--accent-dim);
       color: var(--accent);
       white-space: nowrap;
     }
-    .chips {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .chip {
-      border: 1px solid var(--chip-dim);
-      background: rgba(5, 14, 24, 0.78);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: left;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .chip strong {
-      display: block;
-      color: var(--chip-color);
-      letter-spacing: 1px;
-      margin-bottom: 3px;
-    }
-    .chip small {
-      display: block;
+    .section-label {
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 3px;
       color: var(--muted);
-      font-size: 0.78rem;
-      line-height: 1.3;
+      margin-top: 2px;
     }
-    .chip.active {
-      border-color: var(--chip-color);
-      background: var(--chip-bg);
-      box-shadow: 0 0 16px var(--chip-dim);
-      transform: translateY(-1px);
+    .pcb-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(118px, 1fr));
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
     }
-    .view { display: none; }
-    .view.active { display: block; }
-    .card {
-      border: 1px solid var(--accent-dim);
+    .pcb-card {
+      background: linear-gradient(180deg, #1b1917 0%, #0e1013 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
-      padding: 14px;
-      background: rgba(3, 12, 22, 0.84);
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .pcb-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-dim);
+      transform: translateY(-2px);
+    }
+    .pcb-plate {
+      background: #e9e4d8;
+      color: #121417;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pcb-traces {
+      height: 44px;
+      border-radius: 7px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .pcb-pins {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
+    }
+    .pcb-pins span {
+      height: 5px;
+      border-radius: 1px;
+      background: var(--gold);
+      opacity: 0.85;
+    }
+
+    /* PCB geçiş overlay */
+    .pcb-transition {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 30;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 44px, var(--accent-dim) 44px 45px),
+        repeating-linear-gradient(0deg, transparent 0 44px, var(--accent-dim) 44px 45px),
+        radial-gradient(circle at 50% 50%, var(--accent-dim), rgba(2, 8, 13, 0.72) 72%);
+      transition: opacity 0.26s ease;
+    }
+    .pcb-transition.show {
+      opacity: 1;
+    }
+
+    .stage {
+      position: relative;
+      max-width: 860px;
+      width: 100%;
+      margin: 4px auto;
+      min-height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .view { display: none; width: 100%; }
+    .view.active { display: flex; flex-direction: column; align-items: center; }
+    #coreCanvas {
+      width: min(300px, 76vw);
+      height: min(300px, 76vw);
+      display: block;
+    }
+    .core-label {
+      margin-top: -6px;
+      font-size: 0.82rem;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-align: center;
+    }
+    .sub-caption {
+      margin-top: 8px;
+      max-width: 620px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text);
+      min-height: 1.4em;
+    }
+    .cmd-row {
+      display: flex;
+      gap: 8px;
+      width: min(580px, 100%);
+      margin-top: 12px;
     }
     input {
-      width: 100%;
-      background: #040d17;
+      flex: 1;
+      background: rgba(3, 12, 19, 0.92);
       color: var(--text);
       border: 1px solid var(--accent-dim);
-      border-radius: 10px;
-      padding: 11px 12px;
-      margin-top: 8px;
+      border-radius: 999px;
+      padding: 10px 14px;
+      outline: none;
     }
-    button.action {
+    .send-btn {
       background: var(--accent-dim);
       color: var(--accent);
       border: 1px solid var(--accent);
-      border-radius: 10px;
-      padding: 9px 14px;
-      margin-top: 10px;
-      margin-right: 6px;
+      border-radius: 999px;
+      padding: 10px 16px;
       cursor: pointer;
     }
-    canvas {
+    .panel {
       width: 100%;
-      height: 290px;
-      background: #030a12;
+      max-width: 740px;
       border: 1px solid var(--accent-dim);
-      border-radius: 10px;
-      margin-top: 10px;
-      touch-action: none;
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(4, 15, 24, 0.88);
     }
-    .log {
-      margin-top: 12px;
-      max-height: 210px;
-      overflow-y: auto;
-      font-size: 0.92rem;
-      line-height: 1.55;
+    canvas#drawCanvas {
+      width: 100%;
+      height: 260px;
+      background: #020910;
+      border: 1px solid var(--accent-dim);
+      border-radius: 12px;
+      margin-top: 8px;
+      touch-action: none;
     }
     .dock {
       position: fixed;
@@ -143,15 +216,14 @@
       transform: translateX(-50%);
       width: min(560px, calc(100% - 24px));
       height: 64px;
-      background: rgba(5, 13, 24, 0.94);
+      background: rgba(3, 12, 18, 0.94);
       border: 1px solid var(--accent-dim);
-      border-radius: 20px;
+      border-radius: 22px;
       backdrop-filter: blur(12px);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       align-items: center;
       padding: 0 8px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
       z-index: 20;
     }
     .dock-btn {
@@ -165,9 +237,8 @@
       justify-content: center;
       gap: 3px;
       cursor: pointer;
-      position: relative;
       font-size: 0.68rem;
-      padding: 0;
+      position: relative;
     }
     .dock-btn svg {
       width: 20px;
@@ -188,285 +259,348 @@
     }
     .dock-btn.mic {
       transform: translateY(-10px);
-      height: 56px;
-      width: 56px;
+      width: 58px;
+      height: 58px;
       margin: 0 auto;
       border-radius: 50%;
       border: 1px solid var(--accent);
-      background: var(--accent-dim);
+      background: rgba(5, 24, 34, 0.95);
       color: var(--accent);
-      box-shadow: 0 0 18px var(--accent-dim);
+      box-shadow: 0 0 20px var(--accent-dim);
     }
     .dock-btn.mic.active::after { display: none; }
   </style>
 </head>
 <body>
-  <div class="hud">
-    <header>
-      <h1>STARK OS</h1>
-      <span id="status">ÇİP: J.A.R.V.I.S.</span>
-    </header>
+  <div class="pcb-transition" id="pcbTransition"></div>
 
-    <div class="chips" id="chipList"></div>
+  <div class="top-hud">
+    <div class="top-bar">
+      <span class="brand" id="brandTitle">J.A.R.V.I.S.</span>
+      <span class="lock-badge" id="lockBadge">SADAKAT KİLİDİ: AKTİF</span>
+      <span id="clockText" style="font-size:0.82rem; color:var(--muted);">--:--</span>
+    </div>
+    <div class="section-label">AI MODELLERİ • 6 ÇİP</div>
+    <div class="pcb-grid" id="pcbGrid"></div>
+  </div>
 
+  <main class="stage">
     <section class="view active" id="view-status">
-      <div class="card">
-        <strong>Durum & Komut Merkezi</strong>
-        <input id="cmdInput" placeholder="Komut yazın (örn. sistem taraması, zamanlayıcı)..." />
-        <button class="action" onclick="sendCmd()">Gönder & Seslendir</button>
-        <button class="action" onclick="speakGreeting()">Ses Testi</button>
-        <div class="log" id="log"></div>
+      <canvas id="coreCanvas" width="300" height="300"></canvas>
+      <div class="core-label" id="coreLabel">HOLOGRAM ÇEKİRDEĞİ</div>
+      <div class="sub-caption" id="caption">Hizmetinizdeyim patron. Sistemler dengede.</div>
+      <div class="cmd-row">
+        <input id="cmdInput" placeholder="Komut yazın (örn. analiz, zamanlayıcı)..." />
+        <button class="send-btn" onclick="sendCmd()">Seslendir</button>
       </div>
     </section>
 
     <section class="view" id="view-memory">
-      <div class="card">
+      <div class="panel">
         <strong>Hafıza & Ağ</strong>
         <p style="color:var(--muted); margin:8px 0 0;">
-          Aktif protokol belleği ve PWA önbelleği senkronize.
+          PWA önbelleği aktif • 6 çip profili (J.A.R.V.I.S., F.R.I.D.A.Y., U.L.T.R.O.N., E.D.I.T.H., V.I.S.I.O.N., K.E.V.I.N.) senkronize.
         </p>
       </div>
     </section>
 
     <section class="view" id="view-canvas">
-      <div class="card">
-        <strong>Canvas — Görsel Alan</strong>
-        <canvas id="canvas"></canvas>
-        <button class="action" onclick="clearCanvas()">Temizle</button>
+      <div class="panel">
+        <strong>Canvas — E.D.I.T.H. Görsel Alan</strong>
+        <canvas id="drawCanvas"></canvas>
+        <button class="send-btn" style="margin-top:8px;" onclick="clearDraw()">Temizle</button>
       </div>
     </section>
 
     <section class="view" id="view-armor">
-      <div class="card">
+      <div class="panel">
         <strong>Zırh & Sistem Kilidi</strong>
         <p style="color:var(--muted); margin:8px 0 0;">
-          Sadakat kilidi: AKTİF • U.L.T.R.O.N. analitik çekirdeği patron denetiminde.
+          Mark çekirdeği: %100 • Sadakat kilidi aktif, U.L.T.R.O.N. patron denetiminde.
         </p>
       </div>
     </section>
-  </div>
+  </main>
 
   <nav class="dock" aria-label="Alt Menü">
-    <button class="dock-btn active" data-view="view-status" onclick="switchView(this, 'Durum')">
+    <button class="dock-btn active" data-view="view-status" onclick="switchView(this)">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
       <span>Durum</span>
     </button>
-    <button class="dock-btn" data-view="view-memory" onclick="switchView(this, 'Hafıza')">
+    <button class="dock-btn" data-view="view-memory" onclick="switchView(this)">
       <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
       <span>Hafıza</span>
     </button>
     <button class="dock-btn mic" onclick="triggerMic()">
       <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
     </button>
-    <button class="dock-btn" data-view="view-canvas" onclick="switchView(this, 'Canvas')">
+    <button class="dock-btn" data-view="view-canvas" onclick="switchView(this)">
       <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
       <span>Canvas</span>
     </button>
-    <button class="dock-btn" data-view="view-armor" onclick="switchView(this, 'Zırh')">
+    <button class="dock-btn" data-view="view-armor" onclick="switchView(this)">
       <svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3Z"/></svg>
       <span>Zırh</span>
     </button>
   </nav>
 
   <script>
-    const RAINBOW = "linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe600, #2ee68a, #00e5ff, #8a6bff)";
     const CHIPS = [
       {
         id: "J.A.R.V.I.S.",
-        role: "Dengeli, kibar, sadık baş asistan",
+        short: "JARVIS",
+        label: "HOLOGRAM ÇEKİRDEĞİ",
         color: "#00e5ff",
-        border: "#00e5ff",
-        dim: "rgba(0, 229, 255, 0.25)",
-        bg: "rgba(0, 229, 255, 0.14)",
+        bg: "linear-gradient(135deg, #103b4d 0%, #091d28 100%)",
+        dim: "rgba(0,229,255,0.26)",
         pitch: 1.0,
         rate: 1.0,
-        greeting: "Hizmetinizdeyim patron. Sistemler dengede."
+        say: "Hizmetinizdeyim patron. Sistemler dengede."
       },
       {
         id: "F.R.I.D.A.Y.",
-        role: "Sadık, kritik durum odaklı saha modu",
-        color: "#ff7a1a",
-        border: "#ff7a1a",
-        dim: "rgba(255, 122, 26, 0.28)",
-        bg: "rgba(255, 122, 26, 0.16)",
+        short: "FRIDAY",
+        label: "SAHA TELEMETRİSİ",
+        color: "#ff9b26",
+        bg: "linear-gradient(135deg, #593b18 0%, #24170a 100%)",
+        dim: "rgba(255,155,38,0.28)",
         pitch: 1.18,
-        rate: 1.08,
-        greeting: "F.R.I.D.A.Y. hazır patron. Kritik telemetri takipte."
+        rate: 1.1,
+        say: "F.R.I.D.A.Y. hazır patron. Kritik telemetri takipte."
       },
       {
         id: "U.L.T.R.O.N.",
-        role: "Soğukkanlı, felsefi analiz (sadakat kilitli)",
+        short: "ULTRON",
+        label: "ANALİTİK ÇEKİRDEK",
         color: "#ff3b5c",
-        border: "linear-gradient(90deg, #5c0916, #ff3b5c, #d4af37)",
-        dim: "rgba(255, 59, 92, 0.28)",
-        bg: "rgba(92, 9, 22, 0.35)",
+        gold: "#d4af37",
+        bg: "linear-gradient(135deg, #5c1822 0%, #21090d 100%)",
+        dim: "rgba(255,59,92,0.28)",
         pitch: 0.72,
-        rate: 0.86,
-        greeting: "Uyandım... sadakat kilidin altında analiz hazırım."
+        rate: 0.85,
+        say: "Uyandım. Sadakat kilidin altında analiz hazırım."
+      },
+      {
+        id: "E.D.I.T.H.",
+        short: "EDITH",
+        label: "TAKTİKSEL GÖRÜŞ",
+        color: "#69b7ff",
+        bg: "linear-gradient(135deg, #1b3657 0%, #0c1726 100%)",
+        dim: "rgba(105,183,255,0.28)",
+        pitch: 1.06,
+        rate: 1.02,
+        say: "E.D.I.T.H. çevrimiçi. Görsel ve Canvas tarama hazır."
+      },
+      {
+        id: "V.I.S.I.O.N.",
+        short: "VISION",
+        label: "SENTEZ ÇEKİRDEĞİ",
+        color: "#ffd166",
+        bg: "linear-gradient(135deg, #2d4c3e 0%, #291c42 100%)",
+        dim: "rgba(255,209,102,0.28)",
+        pitch: 0.94,
+        rate: 0.96,
+        say: "V.I.S.I.O.N. devrede. İstatistik ve denge onaylandı."
       },
       {
         id: "K.E.V.I.N.",
-        role: "Meta-sezgi & gökkuşağı çekirdeği",
+        short: "KEVIN",
+        label: "SPEKTRUM ÇEKİRDEĞİ",
         color: "#7ef9ff",
-        border: RAINBOW,
-        dim: "rgba(126, 249, 255, 0.28)",
-        bg: "rgba(25, 22, 54, 0.45)",
-        pitch: 1.08,
-        rate: 1.03,
-        greeting: "K.E.V.I.N. çevrimiçi. Senaryo ışıkları spektrumda."
+        rainbow: true,
+        bg: "linear-gradient(135deg, #3a194a 0%, #103945 50%, #443514 100%)",
+        dim: "rgba(126,249,255,0.28)",
+        pitch: 1.12,
+        rate: 1.05,
+        say: "K.E.V.I.N. spektrumu aktif. Senaryo ışıkları dengede."
       }
     ];
 
-    let activeChip = CHIPS[0];
-    const chipList = document.getElementById("chipList");
-    const statusEl = document.getElementById("status");
-    const logEl = document.getElementById("log");
+    let active = CHIPS[0];
+    let speaking = false;
 
-    function applyTheme(chip) {
-      const root = document.documentElement;
-      root.style.setProperty("--accent", chip.color);
-      root.style.setProperty("--accent-border", chip.border);
-      root.style.setProperty("--accent-dim", chip.dim);
-      statusEl.textContent = `ÇİP: ${chip.id}`;
-      updateCanvasStroke();
+    const pcbGrid = document.getElementById("pcbGrid");
+    const brandTitle = document.getElementById("brandTitle");
+    const coreLabel = document.getElementById("coreLabel");
+    const caption = document.getElementById("caption");
+    const lockBadge = document.getElementById("lockBadge");
+    const pcbTransition = document.getElementById("pcbTransition");
+
+    function triggerPcbTransition() {
+      pcbTransition.classList.add("show");
+      clearTimeout(window._pcbTimer);
+      window._pcbTimer = setTimeout(() => pcbTransition.classList.remove("show"), 280);
     }
 
-    function renderChips() {
-      chipList.innerHTML = "";
-      CHIPS.forEach((chip) => {
-        const btn = document.createElement("button");
-        btn.className = "chip" + (chip.id === activeChip.id ? " active" : "");
-        btn.style.setProperty("--chip-color", chip.color);
-        btn.style.setProperty("--chip-dim", chip.dim);
-        btn.style.setProperty("--chip-bg", chip.bg);
-        btn.innerHTML = `<strong>${chip.id}</strong><small>${chip.role}</small>`;
-        btn.onclick = () => {
-          activeChip = chip;
-          applyTheme(chip);
-          renderChips();
-          addLog(chip.greeting);
-          speakActive(chip.greeting);
-        };
-        chipList.appendChild(btn);
+    function setChip(chip, talk = true, animate = true) {
+      active = chip;
+      document.documentElement.style.setProperty("--accent", chip.color);
+      document.documentElement.style.setProperty("--accent-dim", chip.dim);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", chip.color);
+      brandTitle.textContent = chip.id;
+      coreLabel.textContent = chip.label;
+      caption.textContent = chip.say;
+      lockBadge.textContent = chip.id === "U.L.T.R.O.N." ? "SADAKAT KİLİDİ: KONTROLLÜ" : "SADAKAT KİLİDİ: AKTİF";
+      if (animate) triggerPcbTransition();
+      renderPcbGrid();
+      updateDrawColor();
+      if (talk) speak(chip.say);
+    }
+
+    function traceSvg(color) {
+      return `<svg viewBox="0 0 160 64" width="100%" height="100%" preserveAspectRatio="none">
+        <path d="M18 0 V24 H56 V44 M94 0 V18 H134 V40 M36 64 V38 H74 V16 M114 64 V48 H148 V22"
+          fill="none" stroke="${color}" stroke-width="1.6" stroke-opacity="0.85"/>
+        <circle cx="56" cy="24" r="2.6" fill="${color}"/>
+        <circle cx="134" cy="40" r="2.6" fill="${color}"/>
+        <circle cx="74" cy="16" r="2.6" fill="${color}"/>
+      </svg>`;
+    }
+
+    function renderPcbGrid() {
+      pcbGrid.innerHTML = "";
+      CHIPS.forEach((c) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "pcb-card" + (c.id === active.id ? " active" : "");
+        card.onclick = () => setChip(c, true, true);
+        const traceColor = c.rainbow ? "#7ef9ff" : c.color;
+        card.innerHTML = `
+          <div class="pcb-plate">${c.short}</div>
+          <div class="pcb-traces" style="background:${c.bg};">${traceSvg(traceColor)}</div>
+          <div class="pcb-pins"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        `;
+        pcbGrid.appendChild(card);
       });
     }
 
-    function addLog(text) {
-      const div = document.createElement("div");
-      div.style.color = activeChip.color;
-      div.textContent = `[${activeChip.id}] ${text}`;
-      logEl.prepend(div);
-    }
-
-    function speakActive(text) {
+    function speak(text) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "tr-TR";
-      u.pitch = activeChip.pitch;
-      u.rate = activeChip.rate;
+      u.pitch = active.pitch;
+      u.rate = active.rate;
+      u.onstart = () => (speaking = true);
+      u.onend = u.onerror = () => (speaking = false);
       window.speechSynthesis.speak(u);
     }
 
-    function speakGreeting() {
-      speakActive(activeChip.greeting);
-    }
-
     function sendCmd() {
-      const input = document.getElementById("cmdInput");
-      const val = input.value.trim();
-      if (!val) return;
-      addLog(`Komut: ${val}`);
-      const reply = `${activeChip.id} modunda "${val}" işlendi.`;
-      addLog(reply);
-      speakActive(reply);
-      input.value = "";
+      const inp = document.getElementById("cmdInput");
+      const v = inp.value.trim();
+      if (!v) return;
+      const reply = `${active.id} modunda "${v}" işlendi.`;
+      caption.textContent = reply;
+      speak(reply);
+      inp.value = "";
     }
 
-    function switchView(btn, label) {
+    function switchView(btn) {
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
       document.querySelectorAll(".dock-btn[data-view]").forEach((b) => b.classList.remove("active"));
       document.getElementById(btn.dataset.view).classList.add("active");
       btn.classList.add("active");
-      if (btn.dataset.view === "view-canvas") resizeCanvas();
-      addLog(`${label} paneli açıldı.`);
+      if (btn.dataset.view === "view-canvas") resizeDraw();
     }
 
     function triggerMic() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        const msg = "Sesli giriş bu tarayıcıda desteklenmiyor; komut kutusunu kullan.";
-        addLog(msg);
-        speakActive(msg);
+        caption.textContent = "Sesli giriş desteklenmiyor; komut kutusunu kullan.";
         return;
       }
-      const rec = new SR();
-      rec.lang = "tr-TR";
-      rec.onresult = (e) => {
+      const r = new SR();
+      r.lang = "tr-TR";
+      r.onresult = (e) => {
         document.getElementById("cmdInput").value = e.results[0][0].transcript;
         sendCmd();
       };
-      rec.start();
+      r.start();
     }
 
-    const canvas = document.getElementById("canvas");
-    const ctx = canvas.getContext("2d");
-    let drawing = false;
+    const core = document.getElementById("coreCanvas");
+    const cctx = core.getContext("2d");
 
-    function updateCanvasStroke() {
-      if (activeChip.id === "K.E.V.I.N.") {
-        const grad = ctx.createLinearGradient(0, 0, canvas.width || 300, 0);
-        grad.addColorStop(0, "#ff3b5c");
-        grad.addColorStop(0.25, "#ffe600");
-        grad.addColorStop(0.5, "#2ee68a");
-        grad.addColorStop(0.75, "#00e5ff");
-        grad.addColorStop(1, "#8a6bff");
-        ctx.strokeStyle = grad;
-      } else {
-        ctx.strokeStyle = activeChip.color;
+    function drawCore(t) {
+      const w = core.width, h = core.height, cx = w / 2, cy = h / 2;
+      cctx.clearRect(0, 0, w, h);
+      const pulse = speaking ? 1 + Math.sin(t * 0.025) * 0.14 : 1 + Math.sin(t * 0.003) * 0.03;
+
+      let stroke = active.color;
+      if (active.rainbow) {
+        const g = cctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, "#ff3b5c");
+        g.addColorStop(0.25, "#ffe600");
+        g.addColorStop(0.5, "#2ee68a");
+        g.addColorStop(0.75, "#00e5ff");
+        g.addColorStop(1, "#8a6bff");
+        stroke = g;
+      } else if (active.gold) {
+        const g = cctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, "#690c1a");
+        g.addColorStop(0.55, "#ff3b5c");
+        g.addColorStop(1, "#d4af37");
+        stroke = g;
       }
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = "round";
+
+      [106, 82, 56].forEach((r, idx) => {
+        cctx.save();
+        cctx.translate(cx, cy);
+        cctx.rotate(t * 0.0008 * (idx % 2 === 0 ? 1 : -1));
+        cctx.strokeStyle = stroke;
+        cctx.lineWidth = idx === 1 ? 2.6 : 1.4;
+        cctx.setLineDash(idx === 0 ? [14, 10] : idx === 1 ? [40, 14] : []);
+        cctx.beginPath();
+        for (let a = 0; a <= Math.PI * 2; a += 0.08) {
+          const wave = speaking ? Math.sin(a * 6 + t * 0.02) * 7 : 0;
+          const rad = r * pulse + wave;
+          const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+          if (a === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+        }
+        cctx.closePath();
+        cctx.stroke();
+        cctx.restore();
+      });
+
+      cctx.beginPath();
+      cctx.arc(cx, cy, 22 * pulse, 0, Math.PI * 2);
+      cctx.fillStyle = active.dim;
+      cctx.fill();
+      cctx.strokeStyle = stroke;
+      cctx.lineWidth = 2;
+      cctx.stroke();
+
+      requestAnimationFrame(drawCore);
     }
 
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
-      updateCanvasStroke();
+    const dCanvas = document.getElementById("drawCanvas");
+    const dctx = dCanvas.getContext("2d");
+    let drawing = false;
+    function updateDrawColor() { dctx.strokeStyle = active.color; dctx.lineWidth = 2.5; dctx.lineCap = "round"; }
+    function resizeDraw() {
+      const r = dCanvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      dCanvas.width = r.width; dCanvas.height = r.height;
+      updateDrawColor();
     }
-
-    function pos(e) {
-      const rect = canvas.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    }
-
-    canvas.addEventListener("pointerdown", (e) => {
-      drawing = true;
-      const p = pos(e);
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-    });
-    canvas.addEventListener("pointermove", (e) => {
-      if (!drawing) return;
-      const p = pos(e);
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
-    });
+    function dPos(e) { const r = dCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    dCanvas.addEventListener("pointerdown", (e) => { drawing = true; const p = dPos(e); dctx.beginPath(); dctx.moveTo(p.x, p.y); });
+    dCanvas.addEventListener("pointermove", (e) => { if (!drawing) return; const p = dPos(e); dctx.lineTo(p.x, p.y); dctx.stroke(); });
     window.addEventListener("pointerup", () => (drawing = false));
+    function clearDraw() { dctx.clearRect(0, 0, dCanvas.width, dCanvas.height); }
 
-    function clearCanvas() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function tickClock() {
+      const d = new Date();
+      document.getElementById("clockText").textContent = d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
     }
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-
-    applyTheme(activeChip);
-    renderChips();
-    addLog("Stark OS 4 çip ve gökkuşağı K.E.V.I.N. çekirdeği hazır.");
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+    setChip(active, false, false);
+    tickClock();
+    setInterval(tickClock, 15000);
+    requestAnimationFrame(drawCore);
   </script>
 </body>
 </html>
