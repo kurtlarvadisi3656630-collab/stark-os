@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stark OS</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#00e5ff" />
+  <style>
+    :root {
+      --bg: #050a12;
+      --panel: rgba(8, 22, 36, 0.92);
+      --accent: #00e5ff;
+      --accent-border: #00e5ff;
+      --accent-dim: rgba(0, 229, 255, 0.24);
+      --text: #e6fbff;
+      --muted: #84b6c6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #0a2236, var(--bg) 72%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      padding: 14px 14px 92px;
+      transition: background 0.35s ease;
+    }
+    .hud {
+      max-width: 980px;
+      margin: 0 auto;
+      border: 2px solid transparent;
+      border-image: var(--accent-border) 1;
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 0 28px var(--accent-dim);
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--accent-dim);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      color: var(--accent);
+    }
+    #status {
+      font-size: 0.85rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      border: 1px solid var(--chip-dim);
+      background: rgba(5, 14, 24, 0.78);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .chip strong {
+      display: block;
+      color: var(--chip-color);
+      letter-spacing: 1px;
+      margin-bottom: 3px;
+    }
+    .chip small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.3;
+    }
+    .chip.active {
+      border-color: var(--chip-color);
+      background: var(--chip-bg);
+      box-shadow: 0 0 16px var(--chip-dim);
+      transform: translateY(-1px);
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+      border: 1px solid var(--accent-dim);
+      border-radius: 12px;
+      padding: 14px;
+      background: rgba(3, 12, 22, 0.84);
+    }
+    input {
+      width: 100%;
+      background: #040d17;
+      color: var(--text);
+      border: 1px solid var(--accent-dim);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-top: 8px;
+    }
+    button.action {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 9px 14px;
+      margin-top: 10px;
+      margin-right: 6px;
+      cursor: pointer;
+    }
+    canvas {
+      width: 100%;
+      height: 290px;
+      background: #030a12;
+      border: 1px solid var(--accent-dim);
+      border-radius: 10px;
+      margin-top: 10px;
+      touch-action: none;
+    }
+    .log {
+      margin-top: 12px;
+      max-height: 210px;
+      overflow-y: auto;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      width: min(560px, calc(100% - 24px));
+      height: 64px;
+      background: rgba(5, 13, 24, 0.94);
+      border: 1px solid var(--accent-dim);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 0 8px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+      z-index: 20;
+    }
+    .dock-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+      font-size: 0.68rem;
+      padding: 0;
+    }
+    .dock-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+    }
+    .dock-btn.active { color: var(--accent); }
+    .dock-btn.active::after {
+      content: "";
+      width: 18px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--accent);
+      position: absolute;
+      bottom: 4px;
+    }
+    .dock-btn.mic {
+      transform: translateY(-10px);
+      height: 56px;
+      width: 56px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 1px solid var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-dim);
+    }
+    .dock-btn.mic.active::after { display: none; }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <header>
+      <h1>STARK OS</h1>
+      <span id="status">ÇİP: J.A.R.V.I.S.</span>
+    </header>
+
+    <div class="chips" id="chipList"></div>
+
+    <section class="view active" id="view-status">
+      <div class="card">
+        <strong>Durum & Komut Merkezi</strong>
+        <input id="cmdInput" placeholder="Komut yazın (örn. sistem taraması, zamanlayıcı)..." />
+        <button class="action" onclick="sendCmd()">Gönder & Seslendir</button>
+        <button class="action" onclick="speakGreeting()">Ses Testi</button>
+        <div class="log" id="log"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-memory">
+      <div class="card">
+        <strong>Hafıza & Ağ</strong>
+        <p style="color:var(--muted); margin:8px 0 0;">
+          Aktif protokol belleği ve PWA önbelleği senkronize.
+        </p>
+      </div>
+    </section>
+
+    <section class="view" id="view-canvas">
+      <div class="card">
+        <strong>Canvas — Görsel Alan</strong>
+        <canvas id="canvas"></canvas>
+        <button class="action" onclick="clearCanvas()">Temizle</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-armor">
+      <div class="card">
+        <strong>Zırh & Sistem Kilidi</strong>
+        <p style="color:var(--muted); margin:8px 0 0;">
+          Sadakat kilidi: AKTİF • U.L.T.R.O.N. analitik çekirdeği patron denetiminde.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <nav class="dock" aria-label="Alt Menü">
+    <button class="dock-btn active" data-view="view-status" onclick="switchView(this, 'Durum')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+      <span>Durum</span>
+    </button>
+    <button class="dock-btn" data-view="view-memory" onclick="switchView(this, 'Hafıza')">
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
+      <span>Hafıza</span>
+    </button>
+    <button class="dock-btn mic" onclick="triggerMic()">
+      <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+    </button>
+    <button class="dock-btn" data-view="view-canvas" onclick="switchView(this, 'Canvas')">
+      <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Canvas</span>
+    </button>
+    <button class="dock-btn" data-view="view-armor" onclick="switchView(this, 'Zırh')">
+      <svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 5 3.2 8.2 7 9 3.8-.8 7-4 7-9V6l-7-3Z"/></svg>
+      <span>Zırh</span>
+    </button>
+  </nav>
+
+  <script>
+    const RAINBOW = "linear-gradient(90deg, #ff3b5c, #ff9a1f, #ffe600, #2ee68a, #00e5ff, #8a6bff)";
+    const CHIPS = [
+      {
+        id: "J.A.R.V.I.S.",
+        role: "Dengeli, kibar, sadık baş asistan",
+        color: "#00e5ff",
+        border: "#00e5ff",
+        dim: "rgba(0, 229, 255, 0.25)",
+        bg: "rgba(0, 229, 255, 0.14)",
+        pitch: 1.0,
+        rate: 1.0,
+        greeting: "Hizmetinizdeyim patron. Sistemler dengede."
+      },
+      {
+        id: "F.R.I.D.A.Y.",
+        role: "Sadık, kritik durum odaklı saha modu",
+        color: "#ff7a1a",
+        border: "#ff7a1a",
+        dim: "rgba(255, 122, 26, 0.28)",
+        bg: "rgba(255, 122, 26, 0.16)",
+        pitch: 1.18,
+        rate: 1.08,
+        greeting: "F.R.I.D.A.Y. hazır patron. Kritik telemetri takipte."
+      },
+      {
+        id: "U.L.T.R.O.N.",
+        role: "Soğukkanlı, felsefi analiz (sadakat kilitli)",
+        color: "#ff3b5c",
+        border: "linear-gradient(90deg, #5c0916, #ff3b5c, #d4af37)",
+        dim: "rgba(255, 59, 92, 0.28)",
+        bg: "rgba(92, 9, 22, 0.35)",
+        pitch: 0.72,
+        rate: 0.86,
+        greeting: "Uyandım... sadakat kilidin altında analiz hazırım."
+      },
+      {
+        id: "K.E.V.I.N.",
+        role: "Meta-sezgi & gökkuşağı çekirdeği",
+        color: "#7ef9ff",
+        border: RAINBOW,
+        dim: "rgba(126, 249, 255, 0.28)",
+        bg: "rgba(25, 22, 54, 0.45)",
+        pitch: 1.08,
+        rate: 1.03,
+        greeting: "K.E.V.I.N. çevrimiçi. Senaryo ışıkları spektrumda."
+      }
+    ];
+
+    let activeChip = CHIPS[0];
+    const chipList = document.getElementById("chipList");
+    const statusEl = document.getElementById("status");
+    const logEl = document.getElementById("log");
+
+    function applyTheme(chip) {
+      const root = document.documentElement;
+      root.style.setProperty("--accent", chip.color);
+      root.style.setProperty("--accent-border", chip.border);
+      root.style.setProperty("--accent-dim", chip.dim);
+      statusEl.textContent = `ÇİP: ${chip.id}`;
+      updateCanvasStroke();
+    }
+
+    function renderChips() {
+      chipList.innerHTML = "";
+      CHIPS.forEach((chip) => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (chip.id === activeChip.id ? " active" : "");
+        btn.style.setProperty("--chip-color", chip.color);
+        btn.style.setProperty("--chip-dim", chip.dim);
+        btn.style.setProperty("--chip-bg", chip.bg);
+        btn.innerHTML = `<strong>${chip.id}</strong><small>${chip.role}</small>`;
+        btn.onclick = () => {
+          activeChip = chip;
+          applyTheme(chip);
+          renderChips();
+          addLog(chip.greeting);
+          speakActive(chip.greeting);
+        };
+        chipList.appendChild(btn);
+      });
+    }
+
+    function addLog(text) {
+      const div = document.createElement("div");
+      div.style.color = activeChip.color;
+      div.textContent = `[${activeChip.id}] ${text}`;
+      logEl.prepend(div);
+    }
+
+    function speakActive(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "tr-TR";
+      u.pitch = activeChip.pitch;
+      u.rate = activeChip.rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakGreeting() {
+      speakActive(activeChip.greeting);
+    }
+
+    function sendCmd() {
+      const input = document.getElementById("cmdInput");
+      const val = input.value.trim();
+      if (!val) return;
+      addLog(`Komut: ${val}`);
+      const reply = `${activeChip.id} modunda "${val}" işlendi.`;
+      addLog(reply);
+      speakActive(reply);
+      input.value = "";
+    }
+
+    function switchView(btn, label) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll(".dock-btn[data-view]").forEach((b) => b.classList.remove("active"));
+      document.getElementById(btn.dataset.view).classList.add("active");
+      btn.classList.add("active");
+      if (btn.dataset.view === "view-canvas") resizeCanvas();
+      addLog(`${label} paneli açıldı.`);
+    }
+
+    function triggerMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        const msg = "Sesli giriş bu tarayıcıda desteklenmiyor; komut kutusunu kullan.";
+        addLog(msg);
+        speakActive(msg);
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "tr-TR";
+      rec.onresult = (e) => {
+        document.getElementById("cmdInput").value = e.results[0][0].transcript;
+        sendCmd();
+      };
+      rec.start();
+    }
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+
+    function updateCanvasStroke() {
+      if (activeChip.id === "K.E.V.I.N.") {
+        const grad = ctx.createLinearGradient(0, 0, canvas.width || 300, 0);
+        grad.addColorStop(0, "#ff3b5c");
+        grad.addColorStop(0.25, "#ffe600");
+        grad.addColorStop(0.5, "#2ee68a");
+        grad.addColorStop(0.75, "#00e5ff");
+        grad.addColorStop(1, "#8a6bff");
+        ctx.strokeStyle = grad;
+      } else {
+        ctx.strokeStyle = activeChip.color;
+      }
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = "round";
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      updateCanvasStroke();
+    }
+
+    function pos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      drawing = true;
+      const p = pos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!drawing) return;
+      const p = pos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+    window.addEventListener("pointerup", () => (drawing = false));
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    applyTheme(activeChip);
+    renderChips();
+    addLog("Stark OS 4 çip ve gökkuşağı K.E.V.I.N. çekirdeği hazır.");
+  </script>
+</body>
+</html>
