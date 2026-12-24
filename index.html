@@ -148,6 +148,10 @@
           <button class="send-btn" type="button" onclick="saveApiKey()">Kaydet</button>
           <button class="send-btn" type="button" onclick="clearApiKey()">Sil</button>
         </div>
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <input id="modelInput" placeholder="Model adı (ör. llama-3.1-8b-instant)" style="flex:1; min-width:200px;" />
+          <button class="send-btn" type="button" onclick="saveModelName()">Model Kaydet</button>
+        </div>
         <p id="apiStatus" style="font-size:0.78rem; color:var(--muted); margin:6px 0 0;"></p>
         <ul id="brainLog" style="color:var(--muted); margin:10px 0 0; padding-left:18px;"></ul>
       </div>
@@ -231,6 +235,12 @@
     const WEATHER_KEY = "stark_os_last_weather_v2";
     const BRAIN_KEY = "stark_os_brain_v1";
     const API_KEY_STORE = "stark_os_universal_key_v1";
+    const MODEL_KEY_STORE = "stark_os_model_v1";
+    const GROQ_FALLBACK_MODELS = [
+      "llama-3.1-8b-instant",
+      "llama-3.3-70b-versatile",
+      "gemma2-9b-it"
+    ];
 
     const brain = JSON.parse(localStorage.getItem(BRAIN_KEY) || '{"count":0,"history":[]}');
     function saveBrain(line) {
@@ -249,17 +259,20 @@
     }
 
     function detectProvider(key) {
+      const savedModel = (localStorage.getItem(MODEL_KEY_STORE) || "").trim();
       if (key.startsWith("gsk_")) {
         return {
           name: "Groq",
           url: "https://api.groq.com/openai/v1/chat/completions",
-          model: "llama-3.3-70b-versatile"
+          model: savedModel || "llama-3.1-8b-instant",
+          fallbacks: GROQ_FALLBACK_MODELS
         };
       }
       return {
         name: "OpenAI",
         url: "https://api.openai.com/v1/chat/completions",
-        model: "gpt-4o-mini"
+        model: savedModel || "gpt-4o-mini",
+        fallbacks: ["gpt-4o-mini"]
       };
     }
 
@@ -279,6 +292,7 @@
       if (!v) return;
       localStorage.setItem(API_KEY_STORE, v);
       document.getElementById("apiKeyInput").value = "";
+      syncModelInput();
       updateApiStatus();
       caption.textContent = `${detectProvider(v).name} anahtarı kaydedildi patron.`;
     }
@@ -286,6 +300,25 @@
       localStorage.removeItem(API_KEY_STORE);
       updateApiStatus();
       caption.textContent = "API anahtarı silindi, yerel çekirdek devrede.";
+    }
+    function saveModelName() {
+      const inp = document.getElementById("modelInput");
+      const v = (inp?.value || "").trim();
+      if (!v) {
+        localStorage.removeItem(MODEL_KEY_STORE);
+        updateApiStatus();
+        caption.textContent = "Özel model temizlendi, varsayılana dönüldü.";
+        return;
+      }
+      localStorage.setItem(MODEL_KEY_STORE, v);
+      updateApiStatus();
+      caption.textContent = `Model kaydedildi: ${v}`;
+    }
+    function syncModelInput() {
+      const inp = document.getElementById("modelInput");
+      if (!inp) return;
+      const key = (localStorage.getItem(API_KEY_STORE) || "").trim();
+      inp.value = localStorage.getItem(MODEL_KEY_STORE) || (key.startsWith("gsk_") ? "llama-3.1-8b-instant" : "gpt-4o-mini");
     }
 
     const PERSONAS = {
@@ -319,40 +352,53 @@
       if (!key) return "Hafıza sekmesinde API anahtarı yok patron.";
       if (!navigator.onLine) return brainReply(raw, q);
       const p = detectProvider(key);
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 9000);
-      try {
-        const res = await fetch(p.url, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${key}`
-          },
-          signal: controller.signal,
-          body: JSON.stringify({
-            model: p.model,
-            messages: [
-              { role: "system", content: PERSONAS[active.id] || PERSONAS["J.A.R.V.I.S."] },
-              { role: "user", content: raw }
-            ]
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          const msg = data?.error?.message || "istek reddedildi";
-          if (res.status === 429) {
-            return `${p.name} kotası dolu (${msg}). Yerel yedek: ${brainReply(raw, q)}`;
+      const candidates = [p.model, ...(p.fallbacks || [])].filter((m, i, arr) => m && arr.indexOf(m) === i);
+
+      for (const modelName of candidates) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 9000);
+        try {
+          const res = await fetch(p.url, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${key}`
+            },
+            signal: controller.signal,
+            body: JSON.stringify({
+              model: modelName,
+              messages: [
+                { role: "system", content: PERSONAS[active.id] || PERSONAS["J.A.R.V.I.S."] },
+                { role: "user", content: raw }
+              ]
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 404 && modelName !== candidates[candidates.length - 1]) {
+            continue;
           }
-          return `${p.name} hatası (${res.status}): ${msg}`;
+          if (!res.ok) {
+            const msg = data?.error?.message || "istek reddedildi";
+            if (res.status === 429) {
+              return `${p.name} kotası dolu (${msg}). Yerel yedek: ${brainReply(raw, q)}`;
+            }
+            return `${p.name} hatası (${res.status}) [${modelName}]: ${msg}`;
+          }
+          if (modelName !== p.model) {
+            localStorage.setItem(MODEL_KEY_STORE, modelName);
+            syncModelInput();
+            updateApiStatus();
+          }
+          return data?.choices?.[0]?.message?.content?.trim() || "Boş yanıt döndü patron.";
+        } catch (err) {
+          return err?.name === "AbortError"
+            ? `${p.name} zaman aşımına uğradı patron.`
+            : `${p.name} ağına ulaşılamadı patron.`;
+        } finally {
+          clearTimeout(timer);
         }
-        return data?.choices?.[0]?.message?.content?.trim() || "Boş yanıt döndü patron.";
-      } catch (err) {
-        return err?.name === "AbortError"
-          ? `${p.name} zaman aşımına uğradı patron.`
-          : `${p.name} ağına ulaşılamadı patron.`;
-      } finally {
-        clearTimeout(timer);
       }
+      return `${p.name} için uygun model bulunamadı patron.`;
     }
 
     const pcbGrid = document.getElementById("pcbGrid");
@@ -368,8 +414,7 @@
       window._pcbTimer = setTimeout(() => pcbTransition.classList.remove("show"), 260);
     }
 
-    function traceSvg(color) {
-      return `<svg viewBox="0 0 160 72" width="100%" height="100%" preserveAspectRatio="none">
+    function traceSvg(color) {      return `<svg viewBox="0 0 160 72" width="100%" height="100%" preserveAspectRatio="none">
         <path d="M18 0 V26 H58 V48 M92 0 V20 H134 V46 M34 72 V42 H74 V18 M116 72 V52 H148 V24" fill="none" stroke="${color}" stroke-width="1.8" stroke-opacity="0.9"/>
         <circle cx="58" cy="26" r="3" fill="${color}"/><circle cx="134" cy="46" r="3" fill="${color}"/><circle cx="74" cy="18" r="3" fill="${color}"/>
       </svg>`;
@@ -587,9 +632,10 @@
       document.getElementById("clockText").textContent = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
     }
 
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=16").catch(() => {});
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=17").catch(() => {});
     renderBrain();
     updateApiStatus();
+    syncModelInput();
     setChip(active, false, false);
     tickClock();
     setInterval(tickClock, 15000);
@@ -597,3 +643,6 @@
   </script>
 </body>
 </html>
+
+
+ 
