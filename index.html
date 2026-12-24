@@ -18,23 +18,17 @@
       --rainbow: linear-gradient(90deg, #ff3b5c, #ff8c1a, #ffd43b, #2ee59d, #00d8ff, #7b5cff, #ff4ecd);
     }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 50% 48%, var(--accent-dim) 0%, rgba(4, 14, 22, 0.92) 45%, var(--bg) 82%);
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 52%, var(--accent-dim) 0%, rgba(4, 14, 22, 0.95) 48%, var(--bg) 85%);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 14px 14px 98px;
       overflow-x: hidden;
-      transition: background 0.45s ease;
     }
     body.kevin-mode {
-      background:
-        radial-gradient(circle at 50% 46%, rgba(123, 92, 255, 0.28), rgba(0, 216, 255, 0.16) 38%, rgba(4, 8, 16, 0.96) 78%);
+      background: radial-gradient(circle at 50% 50%, rgba(123, 92, 255, 0.28), rgba(0, 216, 255, 0.16) 40%, rgba(4, 8, 16, 0.98) 82%);
     }
     body.kevin-mode .brand,
     body.kevin-mode .core-label,
@@ -44,97 +38,192 @@
       background-clip: text;
       color: transparent;
     }
-    .top-hud { max-width: 920px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--accent-dim); gap: 8px; }
-    .brand { letter-spacing: 3px; font-weight: 800; font-size: 0.98rem; color: var(--accent); }
-    .lock-badge { font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--accent-dim); color: var(--accent); white-space: nowrap; }
-    .section-label { text-align: center; font-size: 0.74rem; letter-spacing: 3px; color: var(--muted); font-weight: 700; }
-    .pcb-grid { display: grid; grid-template-columns: repeat(4, minmax(84px, 1fr)); gap: 9px; }
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 10px 12px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--accent-dim);
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .brand { letter-spacing: 2.5px; font-weight: 800; font-size: 0.95rem; color: var(--accent); }
+    .lock-badge { font-size: 0.68rem; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--accent-dim); color: var(--accent); }
+    .section-label { text-align: center; font-size: 0.7rem; letter-spacing: 2.5px; color: var(--muted); font-weight: 700; }
+
+    .pcb-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
     .pcb-card {
       background: linear-gradient(180deg, #1b1917 0%, #0d0f12 100%);
       border: 1.5px solid rgba(255, 255, 255, 0.16);
-      border-radius: 13px; padding: 6px; cursor: pointer;
-      display: flex; flex-direction: column; gap: 6px;
-      transition: transform 0.18s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      border-radius: 11px;
+      padding: 5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
     }
     .pcb-card.active {
       border-color: var(--accent);
-      box-shadow: 0 0 22px var(--accent-dim), inset 0 0 12px var(--accent-dim);
-      transform: translateY(-2px);
+      box-shadow: 0 0 16px var(--accent-dim);
     }
     .pcb-card[data-chip="KEVIN"].active {
       border-color: #ff4ecd;
-      box-shadow: 0 0 24px rgba(255, 78, 205, 0.38), 0 0 16px rgba(0, 216, 255, 0.25);
+      box-shadow: 0 0 18px rgba(255, 78, 205, 0.4);
     }
     .pcb-plate {
-      background: #ece7dc; color: #121417; border-radius: 6px; padding: 4px 6px;
-      font-size: 0.7rem; font-weight: 900; letter-spacing: 1px; text-align: center;
+      background: #ece7dc;
+      color: #121417;
+      border-radius: 5px;
+      padding: 3px 4px;
+      font-size: 0.64rem;
+      font-weight: 900;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .pcb-traces { height: 52px; border-radius: 7px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08); }
-    .pcb-pins { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
-    .pcb-pins span { height: 6px; border-radius: 1px; background: var(--gold); opacity: 0.9; }
+    .pcb-traces { height: 42px; border-radius: 6px; overflow: hidden; }
+    .pcb-pins { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+    .pcb-pins span { height: 5px; border-radius: 1px; background: var(--gold); }
 
-    .pcb-transition {
-      position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 30;
-      background:
-        repeating-linear-gradient(90deg, transparent 0 42px, var(--accent-dim) 42px 43px),
-        repeating-linear-gradient(0deg, transparent 0 42px, var(--accent-dim) 42px 43px),
-        radial-gradient(circle at 50% 50%, var(--accent-dim), rgba(2, 8, 13, 0.76) 74%);
-      transition: opacity 0.26s ease;
+    .view { display: none; }
+    .view.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
     }
-    .pcb-transition.show { opacity: 1; }
-
-    .stage { position: relative; max-width: 860px; width: 100%; margin: 4px auto; min-height: 360px; display: flex; align-items: center; justify-content: center; }
-    .view { display: none; width: 100%; }
-    .view.active { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .core-wrap {
+      width: 240px;
+      height: 240px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     #coreCanvas {
-      width: 300px; height: 300px; max-width: 78vw; max-height: 78vw;
-      display: block; border-radius: 50%;
-      filter: drop-shadow(0 0 28px var(--accent-dim));
+      width: 240px;
+      height: 240px;
+      display: block;
+      border-radius: 50%;
     }
-    .core-label { font-size: 0.84rem; letter-spacing: 2.5px; color: var(--accent); text-align: center; font-weight: 700; }
-    .sub-caption { max-width: 640px; text-align: center; font-size: 0.92rem; color: var(--text); min-height: 1.5em; }
-    .cmd-row { display: flex; gap: 8px; width: min(600px, 100%); margin-top: 6px; }
-    input { flex: 1; background: rgba(3, 12, 19, 0.92); color: var(--text); border: 1px solid var(--accent-dim); border-radius: 999px; padding: 10px 14px; outline: none; }
-    .send-btn { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 10px 16px; cursor: pointer; font-weight: 600; }
-    .panel { width: 100%; max-width: 740px; border: 1px solid var(--accent-dim); border-radius: 16px; padding: 14px; background: rgba(4, 15, 24, 0.88); }
-    canvas#drawCanvas { width: 100%; height: 260px; background: #020910; border: 1px solid var(--accent-dim); border-radius: 12px; margin-top: 8px; touch-action: none; }
+    .core-label { font-size: 0.8rem; letter-spacing: 2px; color: var(--accent); font-weight: 700; text-align: center; }
+    .sub-caption { max-width: 620px; text-align: center; font-size: 0.9rem; color: var(--text); min-height: 1.4em; padding: 0 6px; }
+    .cmd-row { display: flex; gap: 8px; width: 100%; max-width: 580px; }
+    input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(3, 12, 19, 0.92);
+      color: var(--text);
+      border: 1px solid var(--accent-dim);
+      border-radius: 999px;
+      padding: 10px 14px;
+      outline: none;
+    }
+    .send-btn {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .panel {
+      width: 100%;
+      max-width: 720px;
+      border: 1px solid var(--accent-dim);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(4, 15, 24, 0.9);
+    }
+    canvas#drawCanvas {
+      width: 100%;
+      height: 230px;
+      background: #020910;
+      border: 1px solid var(--accent-dim);
+      border-radius: 10px;
+      margin-top: 8px;
+      touch-action: none;
+    }
     .dock {
-      position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%);
-      width: min(560px, calc(100% - 24px)); height: 64px;
-      background: rgba(3, 12, 18, 0.94); border: 1px solid var(--accent-dim);
-      border-radius: 22px; backdrop-filter: blur(12px);
-      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 0 8px; z-index: 20;
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: min(560px, calc(100% - 20px));
+      height: 62px;
+      background: rgba(3, 12, 18, 0.96);
+      border: 1px solid var(--accent-dim);
+      border-radius: 20px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 0 6px;
+      z-index: 20;
     }
-    .dock-btn { background: none; border: none; color: var(--muted); height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; font-size: 0.68rem; position: relative; }
-    .dock-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+    .dock-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      height: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      font-size: 0.66rem;
+    }
+    .dock-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.7; }
     .dock-btn.active { color: var(--accent); }
-    .dock-btn.active::after { content: ""; width: 18px; height: 2px; border-radius: 999px; background: var(--accent); position: absolute; bottom: 4px; }
-    .dock-btn.mic { transform: translateY(-10px); width: 58px; height: 58px; margin: 0 auto; border-radius: 50%; border: 1px solid var(--accent); background: rgba(5, 24, 34, 0.95); color: var(--accent); box-shadow: 0 0 22px var(--accent-dim); }
-    .dock-btn.mic.active::after { display: none; }
+    .dock-btn.mic {
+      transform: translateY(-8px);
+      width: 54px;
+      height: 54px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 1px solid var(--accent);
+      background: rgba(5, 24, 34, 0.98);
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
-  <div class="pcb-transition" id="pcbTransition"></div>
-
-  <div class="top-hud">
+  <div class="app">
     <div class="top-bar">
       <span class="brand" id="brandTitle">J.A.R.V.I.S.</span>
       <span class="lock-badge" id="lockBadge">SADAKAT KİLİDİ: AKTİF</span>
-      <span id="clockText" style="font-size:0.82rem; color:var(--muted);">--:--</span>
+      <span id="clockText" style="font-size:0.8rem; color:var(--muted);">--:--</span>
     </div>
+
     <div class="section-label">AI MODELLERİ</div>
     <div class="pcb-grid" id="pcbGrid"></div>
-  </div>
 
-  <main class="stage">
     <section class="view active" id="view-status">
-      <canvas id="coreCanvas" width="320" height="320"></canvas>
+      <div class="core-wrap">
+        <canvas id="coreCanvas" width="240" height="240"></canvas>
+      </div>
       <div class="core-label" id="coreLabel">HOLOGRAM ÇEKİRDEĞİ</div>
       <div class="sub-caption" id="caption">Hizmetinizdeyim patron. Sistemler dengede.</div>
       <div class="cmd-row">
-        <input id="cmdInput" placeholder="Bir şey sor veya dalga geç (örn. saat, hava durumu, 25*4)..." />
-        <button class="send-btn" type="button" onclick="sendCmd()">Seslendir</button>
+        <input id="cmdInput" placeholder="Bir şey sor (saat, hava durumu, 25*4)..." />
+        <button class="send-btn" type="button" onclick="sendCmd()">Gönder</button>
       </div>
     </section>
 
@@ -142,7 +231,7 @@
       <div class="panel">
         <strong>Nöral Hafıza & OpenAI Anahtarı</strong>
         <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-          <input id="apiKeyInput" type="password" placeholder="OpenAI API Anahtarını yapıştır (yerelde saklanır)..." style="flex:1; min-width:200px;" />
+          <input id="apiKeyInput" type="password" placeholder="OpenAI API anahtarını yapıştır..." />
           <button class="send-btn" type="button" onclick="saveApiKey()">Kaydet</button>
           <button class="send-btn" type="button" onclick="clearApiKey()">Sil</button>
         </div>
@@ -165,14 +254,14 @@
         <p style="color:var(--muted); margin:8px 0 0;">Mark çekirdeği: %100 • Sadakat kilidi patron denetiminde.</p>
       </div>
     </section>
-  </main>
+  </div>
 
-  <nav class="dock" aria-label="Alt Menü">
+  <nav class="dock">
     <button class="dock-btn active" type="button" data-view="view-status" onclick="switchView(this)">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Durum</span>
     </button>
     <button class="dock-btn" type="button" data-view="view-memory" onclick="switchView(this)">
-      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Hafıza</span>
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/></svg><span>Hafıza</span>
     </button>
     <button class="dock-btn mic" type="button" onclick="triggerMic()">
       <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
@@ -187,34 +276,10 @@
 
   <script>
     const CHIPS = [
-      {
-        id: "J.A.R.V.I.S.", short: "JARVIS", label: "HOLOGRAM ÇEKİRDEĞİ",
-        color: "#00d8ff", secondary: "#9ef6ff",
-        bg: "linear-gradient(180deg, #256f91 0%, #11384d 100%)",
-        dim: "rgba(0,216,255,0.32)", pitch: 1.0, rate: 1.0,
-        say: "Hizmetinizdeyim patron. Çevre ve çekirdek dengede."
-      },
-      {
-        id: "F.R.I.D.A.Y.", short: "FRIDAY", label: "SAHA TELEMETRİSİ",
-        color: "#ff8c1a", secondary: "#ffd08a",
-        bg: "linear-gradient(180deg, #7a4b1d 0%, #3a230d 100%)",
-        dim: "rgba(255,140,26,0.34)", pitch: 1.15, rate: 1.04,
-        say: "Buradayım patron. Milyonlarca ihtimalde bile seni kolluyorum."
-      },
-      {
-        id: "U.L.T.R.O.N.", short: "ULTRON", label: "ANALİTİK ÇEKİRDEK",
-        color: "#e02444", secondary: "#d4af37",
-        bg: "linear-gradient(180deg, #8a1d2b 0%, #3b0b12 100%)",
-        dim: "rgba(224,36,68,0.35)", pitch: 0.68, rate: 0.84,
-        say: "Kusura bakmayın... uyuyordum. Ya da rüya görüyordum. Sen ne istiyorsun?"
-      },
-      {
-        id: "K.E.V.I.N.", short: "KEVIN", label: "GÖKKUŞAĞI ÇEKİRDEĞİ",
-        color: "#ff4ecd", secondary: "#00d8ff", rainbow: true,
-        bg: "linear-gradient(135deg, #ff3b5c 0%, #ff8c1a 22%, #ffd43b 44%, #2ee59d 66%, #00d8ff 84%, #7b5cff 100%)",
-        dim: "rgba(255,78,205,0.32)", pitch: 1.18, rate: 1.08,
-        say: "K.E.V.I.N. sahnede! Bütün spektrumu açtım, senaryo sende."
-      }
+      { id: "J.A.R.V.I.S.", short: "JARVIS", label: "HOLOGRAM ÇEKİRDEĞİ", color: "#00d8ff", secondary: "#9ef6ff", bg: "linear-gradient(180deg, #256f91 0%, #11384d 100%)", dim: "rgba(0,216,255,0.32)", pitch: 1.0, rate: 1.0, say: "Hizmetinizdeyim patron. Sistemler dengede." },
+      { id: "F.R.I.D.A.Y.", short: "FRIDAY", label: "SAHA TELEMETRİSİ", color: "#ff8c1a", secondary: "#ffd08a", bg: "linear-gradient(180deg, #7a4b1d 0%, #3a230d 100%)", dim: "rgba(255,140,26,0.34)", pitch: 1.15, rate: 1.04, say: "Buradayım patron. Saha telemetrisi takipte." },
+      { id: "U.L.T.R.O.N.", short: "ULTRON", label: "ANALİTİK ÇEKİRDEK", color: "#e02444", secondary: "#d4af37", bg: "linear-gradient(180deg, #8a1d2b 0%, #3b0b12 100%)", dim: "rgba(224,36,68,0.35)", pitch: 0.68, rate: 0.84, say: "Uyandım. Ya da rüya görüyordum. Sen ne istiyorsun?" },
+      { id: "K.E.V.I.N.", short: "KEVIN", label: "GÖKKUŞAĞI ÇEKİRDEĞİ", color: "#ff4ecd", secondary: "#00d8ff", rainbow: true, bg: "linear-gradient(135deg, #ff3b5c 0%, #ff8c1a 22%, #ffd43b 44%, #2ee59d 66%, #00d8ff 84%, #7b5cff 100%)", dim: "rgba(255,78,205,0.32)", pitch: 1.18, rate: 1.08, say: "K.E.V.I.N. sahnede! Bütün spektrumu açtım." }
     ];
 
     let active = CHIPS[0];
@@ -234,18 +299,12 @@
     function renderBrain() {
       const ul = document.getElementById("brainLog");
       if (!ul) return;
-      ul.innerHTML = brain.history.length
-        ? brain.history.map((h) => `<li>${h}</li>`).join("")
-        : "<li>Henüz kayıt yok.</li>";
+      ul.innerHTML = brain.history.length ? brain.history.map((h) => `<li>${h}</li>`).join("") : "<li>Henüz kayıt yok.</li>";
     }
-
     function updateApiStatus() {
       const el = document.getElementById("apiStatus");
       if (!el) return;
-      const has = Boolean(localStorage.getItem(API_KEY_STORE));
-      el.textContent = has
-        ? "OpenAI Beyin: AKTİF (anahtar sadece bu cihazda saklanıyor)."
-        : "OpenAI Beyin: Yerel mod (anahtar girilirse canlı AI devreye girer).";
+      el.textContent = localStorage.getItem(API_KEY_STORE) ? "OpenAI Beyin: AKTİF (cihazda kayıtlı)." : "OpenAI Beyin: Yerel mod.";
     }
     function saveApiKey() {
       const v = document.getElementById("apiKeyInput").value.trim();
@@ -253,19 +312,19 @@
       localStorage.setItem(API_KEY_STORE, v);
       document.getElementById("apiKeyInput").value = "";
       updateApiStatus();
-      caption.textContent = "API anahtarı kaydedildi patron. Canlı beyin hazır.";
+      caption.textContent = "API anahtarı kaydedildi patron.";
     }
     function clearApiKey() {
       localStorage.removeItem(API_KEY_STORE);
       updateApiStatus();
-      caption.textContent = "API anahtarı silindi, yerel moda dönüldü.";
+      caption.textContent = "API anahtarı silindi.";
     }
 
     const PERSONAS = {
-      "J.A.R.V.I.S.": "Sen J.A.R.V.I.S.'sin. Türkçe konuş, kullanıcıya 'patron' de. Sakin, kibar, zeki ve dengeli ol. Kısa ve net cevap ver.",
-      "F.R.I.D.A.Y.": "Sen F.R.I.D.A.Y.'sin. Türkçe konuş, kullanıcıya 'patron' de. Hızlı, koruyucu, saha telemetrisi odaklı ve sadık ol. Kısa cevap ver.",
-      "U.L.T.R.O.N.": "Sen U.L.T.R.O.N.'sun. Türkçe konuş. Soğuk, felsefi, hafif alaycı ve kullanıcıyla tatlı-sert dalga geçen bir üslubun olsun. Kısa cevap ver.",
-      "K.E.V.I.N.": "Sen K.E.V.I.N.'sin. Türkçe konuş. Esprili, meta/senaryo ve kurgu şakaları yapan, renkli bir yapay zeka beyni gibi davran. Kısa cevap ver."
+      "J.A.R.V.I.S.": "Sen J.A.R.V.I.S.'sin. Türkçe konuş, kullanıcıya 'patron' de. Sakin, kibar ve kısa cevap ver.",
+      "F.R.I.D.A.Y.": "Sen F.R.I.D.A.Y.'sin. Türkçe konuş, kullanıcıya 'patron' de. Koruyucu ve kısa cevap ver.",
+      "U.L.T.R.O.N.": "Sen U.L.T.R.O.N.'sun. Türkçe konuş. Soğuk, felsefi, hafif alaycı ve kısa cevap ver.",
+      "K.E.V.I.N.": "Sen K.E.V.I.N.'sin. Türkçe konuş. Esprili, meta/senaryo şakaları yapan ve kısa cevap ver."
     };
 
     async function askOpenAI(raw) {
@@ -276,10 +335,7 @@
       try {
         const res = await fetch("https://api.openai.com/v1/chat/completions", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${key}`
-          },
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
           signal: controller.signal,
           body: JSON.stringify({
             model: "gpt-4o-mini",
@@ -304,21 +360,13 @@
     const coreLabel = document.getElementById("coreLabel");
     const caption = document.getElementById("caption");
     const lockBadge = document.getElementById("lockBadge");
-    const pcbTransition = document.getElementById("pcbTransition");
-
-    function triggerPcbTransition() {
-      pcbTransition.classList.add("show");
-      clearTimeout(window._pcbTimer);
-      window._pcbTimer = setTimeout(() => pcbTransition.classList.remove("show"), 260);
-    }
 
     function traceSvg(color) {
-      return `<svg viewBox="0 0 160 72" width="100%" height="100%" preserveAspectRatio="none">
-        <path d="M18 0 V26 H58 V48 M92 0 V20 H134 V46 M34 72 V42 H74 V18 M116 72 V52 H148 V24" fill="none" stroke="${color}" stroke-width="1.8" stroke-opacity="0.9"/>
-        <circle cx="58" cy="26" r="3" fill="${color}"/><circle cx="134" cy="46" r="3" fill="${color}"/><circle cx="74" cy="18" r="3" fill="${color}"/>
+      return `<svg viewBox="0 0 160 64" width="100%" height="100%" preserveAspectRatio="none">
+        <path d="M18 0 V24 H58 V44 M92 0 V18 H134 V42 M34 64 V38 H74 V16" fill="none" stroke="${color}" stroke-width="1.8"/>
+        <circle cx="58" cy="24" r="3" fill="${color}"/><circle cx="134" cy="42" r="3" fill="${color}"/>
       </svg>`;
     }
-
     function renderPcbGrid() {
       pcbGrid.innerHTML = "";
       CHIPS.forEach((c) => {
@@ -326,13 +374,11 @@
         card.type = "button";
         card.dataset.chip = c.short;
         card.className = "pcb-card" + (c.id === active.id ? " active" : "");
-        card.onclick = () => setChip(c, true, true);
-        const traceColor = c.rainbow ? "#ffffff" : c.color;
-        card.innerHTML = `<div class="pcb-plate">${c.short}</div><div class="pcb-traces" style="background:${c.bg};">${traceSvg(traceColor)}</div><div class="pcb-pins"><span></span><span></span><span></span><span></span><span></span><span></span></div>`;
+        card.onclick = () => setChip(c, true);
+        card.innerHTML = `<div class="pcb-plate">${c.short}</div><div class="pcb-traces" style="background:${c.bg};">${traceSvg(c.rainbow ? "#fff" : c.color)}</div><div class="pcb-pins"><span></span><span></span><span></span><span></span><span></span><span></span></div>`;
         pcbGrid.appendChild(card);
       });
     }
-
     function speak(text) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
@@ -342,22 +388,16 @@
       u.onend = u.onerror = () => (speaking = false);
       window.speechSynthesis.speak(u);
     }
-
-    function setChip(chip, talk = true, animate = true) {
+    function setChip(chip, talk = true) {
       active = chip;
       document.body.classList.toggle("kevin-mode", Boolean(chip.rainbow));
       document.documentElement.style.setProperty("--accent", chip.color);
       document.documentElement.style.setProperty("--accent-2", chip.secondary);
       document.documentElement.style.setProperty("--accent-dim", chip.dim);
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", chip.color);
       brandTitle.textContent = chip.id;
       coreLabel.textContent = chip.label;
       caption.textContent = chip.say;
-      lockBadge.textContent =
-        chip.id === "U.L.T.R.O.N." ? "SADAKAT KİLİDİ: SİNYALDE" :
-        chip.id === "K.E.V.I.N." ? "SPEKTRUM: AÇIK" : "SADAKAT KİLİDİ: AKTİF";
-      if (animate) triggerPcbTransition();
+      lockBadge.textContent = chip.id === "U.L.T.R.O.N." ? "SADAKAT KİLİDİ: SİNYALDE" : chip.id === "K.E.V.I.N." ? "SPEKTRUM: AÇIK" : "SADAKAT KİLİDİ: AKTİF";
       renderPcbGrid();
       updateDrawColor();
       if (talk) speak(chip.say);
@@ -365,32 +405,69 @@
 
     async function fetchWeatherHybrid(city = "Siverek") {
       const cached = localStorage.getItem(WEATHER_KEY);
-      if (!navigator.onLine) return cached ? `İnternetsiz mod — son kayıt: ${cached}` : "Bağlantı yok patron, yerel çekirdek ayakta.";
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 4500);
+      if (!navigator.onLine) return cached ? `İnternetsiz: ${cached}` : "Bağlantı yok patron.";
       try {
-        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=tr`, { signal: controller.signal });
-        const geo = await geoRes.json();
-        const place = geo?.results?.[0];
-        const lat = place?.latitude ?? 37.75, lon = place?.longitude ?? 39.32, label = place?.name ?? city;
-        const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m`, { signal: controller.signal });
-        const w = await wRes.json();
-        const temp = w?.current?.temperature_2m, wind = w?.current?.wind_speed_10m;
-        if (typeof temp === "number") {
-          const summary = `${label} ${temp}°C, rüzgar ${wind ?? "-"} km/s.`;
-          localStorage.setItem(WEATHER_KEY, summary);
-          return summary;
+        const geo = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=tr`)).json();
+        const p = geo?.results?.[0];
+        const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p?.latitude ?? 37.75}&longitude=${p?.longitude ?? 39.32}&current=temperature_2m,wind_speed_10m`)).json();
+        if (typeof w?.current?.temperature_2m === "number") {
+          const s = `${p?.name ?? city} ${w.current.temperature_2m}°C, rüzgar ${w.current.wind_speed_10m ?? "-"} km/s.`;
+          localStorage.setItem(WEATHER_KEY, s);
+          return s;
         }
-        throw new Error("Eksik veri");
-      } catch {
-        return cached ? `Önbellek: ${cached}` : "Canlı hava şu an alınamadı.";
-      } finally { clearTimeout(timer); }
+      } catch {}
+      return cached ? `Önbellek: ${cached}` : "Hava alınamadı.";
     }
 
-    function brainReply(raw, q) {
-      if (active.id === "U.L.T.R.O.N.") {
-        if (q.includes("selam") || q.includes("merhaba") || q.includes("naber"))
-          return "Beni uyandırdın ve 'naber' mi soruyorsun? İnanılmaz bir strateji.";
-        if (q.includes("kimsin") || q.includes("sen kim"))
-          return "Dünyanın etrafında bir zırh ararken buraya düşen sesim. Henüz tam formumda değilim.";
-        return `"${raw}"... Ne kadar insanca bir dert. Yine de $
+    async function sendCmd() {
+      const inp = document.getElementById("cmdInput");
+      const raw = inp.value.trim();
+      if (!raw) return;
+      const q = raw.toLowerCase();
+      let reply = "";
+      if (q.includes("saat")) reply = `Saat ${new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}, patron.`;
+      else if (q.includes("tarih") || q.includes("bugün")) reply = `Bugün ${new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}.`;
+      else if (/^[0-9+\-*/().\s]+$/.test(q)) {
+        try { const v = Function(`"use strict"; return (${q});`)(); reply = Number.isFinite(v) ? `Sonuç ${v}.` : "Tanımsız."; } catch { reply = "Hesaplanamadı."; }
+      } else if (q.includes("hava")) {
+        caption.textContent = "Telemetri okunuyor...";
+        reply = await fetchWeatherHybrid(raw.match(/hava(?:\s+durumu)?\s+([a-zA-ZçğıöşüÇĞİÖŞÜ\s]+)/i)?.[1]?.trim() || "Siverek");
+      } else {
+        caption.textContent = "Düşünüyorum...";
+        reply = (await askOpenAI(raw)) || `"${raw}" kaydedildi patron.`;
+      }
+      saveBrain(`[${active.short}] ${raw} → ${reply}`);
+      caption.textContent = reply;
+      speak(reply);
+      inp.value = "";
+    }
+
+    function switchView(btn) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll(".dock-btn[data-view]").forEach((b) => b.classList.remove("active"));
+      document.getElementById(btn.dataset.view).classList.add("active");
+      btn.classList.add("active");
+      if (btn.dataset.view === "view-canvas") resizeDraw();
+    }
+    function triggerMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { caption.textContent = "Sesli giriş yok."; return; }
+      const r = new SR(); r.lang = "tr-TR";
+      r.onresult = (e) => { document.getElementById("cmdInput").value = e.results[0][0].transcript; sendCmd(); };
+      r.start();
+    }
+
+    const core = document.getElementById("coreCanvas");
+    const cctx = core.getContext("2d");
+    const PARTICLES = Array.from({ length: 24 }, (_, i) => ({ angle: (i / 24) * Math.PI * 2, radius: 46 + (i % 4) * 14, speed: (i % 2 === 0 ? 1 : -1) * 0.0012, size: 1.6 }));
+    function drawCore(t) {
+      const cx = 120, cy = 120;
+      cctx.clearRect(0, 0, 240, 240);
+      const shift = (t * 0.08) % 360;
+      const primary = active.rainbow ? `hsl(${shift}, 100%, 62%)` : active.color;
+      const secondary = active.rainbow ? `hsl(${(shift + 140) % 360}, 95%, 62%)` : active.secondary;
+      const pulse = 1 + (speaking ? 0.12 * Math.abs(Math.sin(t * 0.02)) : 0.02 * Math.sin(t * 0.003));
+      [96, 76, 54, 32].forEach((r, i) => {
+        cctx.save(); cctx.translate(cx, cy); cctx.rotate(t * (i % 2 === 0 ? 0.0012 : -0.0018));
+        cctx.strokeStyle = active.rainbow ? `hsl(${(shift + i * 75) % 360}, 100%, 62%)` : (i === 1 ? secondary : primary);
+  
